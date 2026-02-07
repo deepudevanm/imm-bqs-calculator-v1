@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>IMM&BQS Price Calculator</title>
+
+  <style>
+    html, body { height: 100%; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+    }
+    .calculator {
+      background: #ffffff;
+      padding: 20px 25px;
+      border-radius: 14px;
+      width: min(420px, 92vw);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    }
+    h2 { text-align: center; margin: 0 0 10px; }
+    label { display: block; margin-top: 10px; font-size: 14px; }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 4px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+      background: #fff;
+    }
+    .result {
+      margin-top: 14px;
+      background: #f1f5f9;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .sale {
+      font-size: 30px;
+      font-weight: 900;
+      color: #15803d;
+      margin-bottom: 10px;
+    }
+    .profit-item {
+      color: #dc2626;
+      font-weight: 700;
+    }
+    .profit-box {
+      margin-top: 10px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    button {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      background: #6b7280;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .footer { text-align: center; margin-top: 10px; font-size: 11px; color: #6b7280; }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <h2>IMM&BQS</h2>
+
+    <label>Product / Box Name</label>
+    <input type="text" id="name" placeholder="Enter name" />
+
+    <label>Total Amount (£)</label>
+    <input type="number" id="total" />
+
+    <label>Quantity</label>
+    <input type="number" id="quantity" />
+
+    <label>Profit (%)</label>
+    <input type="number" id="profit" value="30" />
+
+    <label>Tax</label>
+    <select id="taxMode">
+      <option value="0" selected>0% (No Tax)</option>
+      <option value="20">20% Tax</option>
+    </select>
+
+    <div class="result" id="result"></div>
+
+    <button id="resetBtn">Reset</button>
+    <div class="footer">Credit: DDev</div>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const nameEl = $('name');
+    const totalEl = $('total');
+    const qtyEl = $('quantity');
+    const profitEl = $('profit');
+    const taxModeEl = $('taxMode');
+    const resultEl = $('result');
+
+    function roundToNine(price) {
+      const base = Math.floor(price * 10) / 10;
+      return +(base + 0.09).toFixed(2);
+    }
+
+    function calculate() {
+      const total = parseFloat(totalEl.value);
+      const qty = parseFloat(qtyEl.value);
+      const profitPct = parseFloat(profitEl.value) || 0;
+      const taxPct = parseFloat(taxModeEl.value) || 0;
+
+      if (!total || !qty || qty <= 0) {
+        resultEl.innerHTML = '';
+        return;
+      }
+
+      const taxTotal = total * (taxPct / 100);
+      const totalInclTax = total + taxTotal;
+
+      const costInclTax = totalInclTax / qty;
+      const rawSale = costInclTax * (1 + profitPct / 100);
+      const salePrice = roundToNine(rawSale);
+
+      const profitPerItem = salePrice - costInclTax;
+      const totalProfitBox = profitPerItem * qty;
+
+      resultEl.innerHTML = `
+        <div class="sale">£${salePrice.toFixed(2)}</div>
+        ${nameEl.value ? `<strong>Name:</strong> ${nameEl.value}<br>` : ``}
+        <strong>Cost per item (incl tax):</strong> £${costInclTax.toFixed(2)}<br>
+        <span class="profit-item">Profit per item:</span> £${profitPerItem.toFixed(2)}<br>
+        <div class="profit-box">Total profit per box: £${totalProfitBox.toFixed(2)}</div>
+      `;
+    }
+
+    function resetAll() {
+      nameEl.value = '';
+      totalEl.value = '';
+      qtyEl.value = '';
+      profitEl.value = 30;
+      taxModeEl.value = 0;
+      resultEl.innerHTML = '';
+    }
+
+    ['input','change'].forEach(evt => {
+      nameEl.addEventListener(evt, calculate);
+      totalEl.addEventListener(evt, calculate);
+      qtyEl.addEventListener(evt, calculate);
+      profitEl.addEventListener(evt, calculate);
+      taxModeEl.addEventListener(evt, calculate);
+    });
+
+    $('resetBtn').onclick = resetAll;
+  </script>
+</body>
+</html>
